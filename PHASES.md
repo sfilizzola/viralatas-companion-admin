@@ -389,6 +389,38 @@ Create `.github/workflows/deploy.yml`:
 
 ---
 
+## Phase 10 — Companion Phase 43 Schema Sync (Mural Reactions)
+
+**Goal:** Keep `ref-ai-wiki/` aligned when the companion app ships Phase 43 (mural emoji reactions). **No admin UI work** — reactions live only in the companion PWA `/announcements`.
+
+**Companion references:**
+- Design: `viralatas-companion/docs/superpowers/specs/2026-06-14-mural-reactions-design.md`
+- Implementation: `viralatas-companion/docs/superpowers/plans/2026-06-14-mural-reactions.md`
+- Active phase: `viralatas-companion/PHASES.md` → Phase 43
+
+### 10.1 Update `ref-ai-wiki/supabase-schema.md`
+
+After companion migration `20260614000000_phase43_announcement_reactions.sql` lands, copy the `announcement_reactions` table block into admin `ref-ai-wiki/supabase-schema.md`:
+- Composite PK `(announcement_id, user_id, emoji)`
+- CHECK on 8 fixed emojis
+- RLS: SELECT authenticated; INSERT/DELETE own rows
+- Realtime publication enabled
+- `ON DELETE CASCADE` from `announcements`
+
+### 10.2 Update `ref-ai-wiki/flows/announcements.md` (optional cross-ref)
+
+Add a short pointer: reactions are companion-only; toggle semantics and offline queue documented in companion wiki after 43.F.
+
+### 10.3 No admin cards
+
+Per companion out-of-scope: no reaction analytics, moderation, or godlike panel in v1. Admin app requires **zero** new section components.
+
+**Deliverable:** `ref-ai-wiki` schema matches production after companion Phase 43 deploy. No code changes under `src/`.
+
+**Timing:** Run after companion 43.A migration is merged (or in parallel once migration SQL is final).
+
+---
+
 ## Dependency Order Summary
 
 ```
@@ -404,6 +436,7 @@ Phase 1 (Supabase Connection Status)   ← trivial; do first or alongside Phase 
 Phases 2–7 are independent of each other.
 Phase 8 (CI/CD) can start any time.
 Phase 9 (Polish) comes last.
+Phase 10 (Companion Phase 43 schema sync) — after companion migration lands; no admin UI.
 ```
 
 ---
